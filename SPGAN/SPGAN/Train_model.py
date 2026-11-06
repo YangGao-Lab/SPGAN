@@ -160,9 +160,11 @@ class Train_SPGAN:
             loss_G_adv = F.binary_cross_entropy_with_logits(results_for_G['fake'], real_label)
             # 4. 使得两个模态的嵌入在判别器 DZ 上无法区分
             # 目标是让 E_B 生成的 z_B 在 D_Z 看来像 z_A (标签为1)
+            pred_A_for_G = results_for_G['DZ_pred_A']
             pred_B_for_G = self.model.D_Z(results_for_G['emb_latent_omics2'], self.adj_spatial_omics1)
             loss_G_adv_Z = F.binary_cross_entropy_with_logits(pred_B_for_G, torch.ones_like(pred_B_for_G))
-        
+            loss_G_adv_Z = 0.5 * (F.binary_cross_entropy_with_logits(pred_A_for_G, torch.zeros_like(pred_A_for_G))+ F.binary_cross_entropy_with_logits(pred_B_for_G, torch.ones_like(pred_B_for_G)))
+
 
             # --- 组合 G 的总损失 ---
             alpha =1 / (1 + np.exp(-10 * (epoch / self.epochs - 0.5)))
